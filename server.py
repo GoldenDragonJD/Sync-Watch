@@ -4346,7 +4346,7 @@ def handle_join_room_event(data):
 
 
 @socketio.on("leave_room_event")
-def handle_leave_room_event():
+def handle_leave_room_event(_data=None):  # some clients send an empty payload
     old_room_id = _remove_sid_from_room(request.sid, notify=True)
     emit("room_left", {"room_id": old_room_id})
 
@@ -4363,7 +4363,13 @@ def handle_report_state(data):
         if room_id and room_id in rooms:
             room = rooms[room_id]
             if request.sid in room["members"]:
-                room["members"][request.sid].update(data)
+                member = room["members"][request.sid]
+                # Remember who left an episode on purpose, so they are not pulled back in.
+                if member.get("status") == "watching" and data.get("status") == "browsing":
+                    member["left_episode"] = True
+                elif member.get("status") == "browsing" and data.get("status") == "watching":
+                    member["left_episode"] = False
+                member.update(data)
                 if data.get("showId"):
                     room["current_show_id"] = data.get("showId")
                 if data.get("showName"):
@@ -4391,8 +4397,12 @@ def evaluate_room_sync(room_id):
         if not watching_clients:
             return
 
-        # Pull any room members still on the browse screen into the room's active episode
-        if len(watching_clients) < len(members):
+        # Pull members who are still on the browse screen into the room's active episode,
+        # but never someone who has just left it.
+        browsing_sids = [
+            sid for sid, d in members.items() if d.get("status") == "browsing" and not d.get("left_episode")
+        ]
+        if browsing_sids:
             lead = next(iter(watching_clients.values()))
             lead_payload = {
                 "showId": lead["showId"],
@@ -4400,7 +4410,6 @@ def evaluate_room_sync(room_id):
                 "epNum": lead.get("epNum") or 1,
                 "time": lead.get("time", 0.0),
             }
-            browsing_sids = [sid for sid, d in members.items() if d.get("status") == "browsing"]
             for b_sid in browsing_sids:
                 socketio.emit("force_load", lead_payload, to=b_sid)
             return
@@ -4491,6 +4500,9 @@ def handle_load_show_sync(data):
             room["current_show_id"] = data.get("showId")
             room["current_show_name"] = data.get("showName")
             room["current_ep_num"] = data.get("targetEpNum")
+            # A newly chosen show brings everyone along again.
+            for member in room["members"].values():
+                member["left_episode"] = False
     if room_id:
         emit("receive_load_show", data, to=room_id, include_self=False)
         _broadcast_rooms_directory()
@@ -4511,9 +4523,13 @@ def handle_load_episode_sync(data):
 
 
 @socketio.on("back_action")
-def handle_back_sync():
+def handle_back_sync(_data=None):
     with rooms_lock:
         room_id = sid_to_room.get(request.sid)
+        if room_id and room_id in rooms:
+            # "Back" sends the whole room out; a late "watching" report must not pull anyone in again.
+            for member in rooms[room_id]["members"].values():
+                member["left_episode"] = True
     if room_id:
         emit("receive_back", to=room_id, include_self=False)
 

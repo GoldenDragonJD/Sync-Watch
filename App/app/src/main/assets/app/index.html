@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>SyncStream</title>
+  <script src="js/shared/boot.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <h1 class="logo">Sync<span>Stream</span></h1>
+  </header>
+  <main id="view" class="scroll-y"></main>
+  <nav class="tabbar">
+    <button class="focusable tab" data-view="home"><i>🌐</i>Home</button>
+    <button class="focusable tab" data-view="library"><i>📚</i>Library<span id="library-badge" class="badge hidden"></span></button>
+    <button class="focusable tab" data-view="rooms"><i>🎬</i><span id="rooms-label">Sync Rooms</span></button>
+    <button class="focusable tab" data-view="account"><i>👤</i><span id="account-label">Sign In</span></button>
+    <button class="focusable tab" data-view="settings"><i>⚙️</i>Settings</button>
+  </nav>
+
+  <section id="player-view" class="hidden">
+    <video id="video" playsinline></video>
+    <div id="tap-layer"></div>
+    <div id="video-overlay" class="hidden"></div>
+    <div id="seek-bubble" class="hidden"></div>
+    <button id="skip-button" class="focusable btn primary hidden">Skip</button>
+    <div id="controls" class="hidden">
+      <div class="top-row">
+        <button class="icon-btn" id="close-btn" aria-label="Close player">✕</button>
+        <div class="player-title"><h2 id="player-title"></h2><p id="player-sub" class="muted"></p></div>
+      </div>
+      <div class="center-row">
+        <button class="focusable icon-btn big" id="prev-btn" aria-label="Previous episode">⏮</button>
+        <button class="focusable icon-btn huge" id="play-btn" aria-label="Play or pause">⏸</button>
+        <button class="focusable icon-btn big" id="next-btn" aria-label="Next episode">⏭</button>
+      </div>
+      <div class="bottom">
+        <div class="seek-row">
+          <span id="time">00:00 / 00:00</span>
+          <input id="progress" class="focusable" type="range" min="0" max="1000" value="0" aria-label="Seek bar">
+        </div>
+        <div class="control-row">
+          <button class="focusable btn" id="episodes-btn">Episodes</button>
+          <button class="focusable btn" id="mode-btn">SUB</button>
+          <button class="focusable btn" id="cc-btn">CC</button>
+          <button class="focusable btn" id="autoplay-btn">Autoplay</button>
+          <button class="focusable btn" id="sync-btn">Room sync</button>
+          <span class="desktop-only">
+            <button class="btn" id="mute-btn" aria-label="Mute">🔊</button>
+            <input id="volume" type="range" min="0" max="100" value="100" aria-label="Volume">
+            <button class="btn" id="fullscreen-btn" aria-label="Full screen">⛶</button>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="modal-root"></div>
+  <div id="toasts"></div>
+
+  <script src="vendor/hls.min.js"></script>
+  <script src="vendor/socket.io.min.js"></script>
+  <script src="js/shared/core.js"></script>
+  <script src="js/tv/input.js"></script>
+  <script src="js/web/input.js"></script>
+  <script src="js/shared/progress.js"></script>
+  <script src="js/shared/views.js"></script>
+  <script src="js/shared/player.js"></script>
+  <script src="js/shared/sync.js"></script>
+  <script src="js/shared/app.js"></script>
+</body>
+</html>

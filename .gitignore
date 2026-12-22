@@ -7,3 +7,5 @@ image_cache/
 anime_cache/
 __pycache__/
 .agents/
+# Redundant copies of the old separate apps, kept locally as a backup
+backup/

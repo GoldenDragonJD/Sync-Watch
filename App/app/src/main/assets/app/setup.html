@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>SyncStream - Server</title>
+  <script src="js/shared/boot.js"></script>
+</head>
+<body>
+  <form class="setup" id="form" novalidate>
+    <h1 class="logo big">Sync<span>Stream</span></h1>
+    <h2>Connect to your server</h2>
+    <p class="muted">Enter the address of the computer running SyncStream. It holds your anime and user data.</p>
+    <div id="address-slot"></div>
+    <p class="muted small">Example: 192.168.1.20 (port 5000 is added for you)</p>
+    <button class="focusable btn primary" id="connect">Connect</button>
+    <button type="button" class="focusable btn hidden" id="cancel">Cancel</button>
+    <p class="error" id="status" role="status"></p>
+  </form>
+  <div id="modal-root"></div>
+  <div id="toasts"></div>
+  <script src="js/shared/core.js"></script>
+  <script src="js/tv/input.js"></script>
+  <script src="js/web/input.js"></script>
+  <script src="js/shared/setup.js"></script>
+</body>
+</html>

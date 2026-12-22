@@ -1006,6 +1006,13 @@ function updateWatchHeaderBadges(isPlayingCachedStream = false) {
   }
 }
 
+/* Turn each track off before removing it: removing a showing track can leave
+   its current line stuck on screen. */
+function clearSubtitles() {
+  Array.from(videoPlayer.textTracks).forEach((t) => (t.mode = "disabled"));
+  videoPlayer.querySelectorAll("track").forEach((t) => t.remove());
+}
+
 async function playVideo(epNum, isRemote = false, skipCloudFetch = false) {
   if (!currentShowId) return;
 
@@ -1030,6 +1037,7 @@ async function playVideo(epNum, isRemote = false, skipCloudFetch = false) {
   isInitialSeekPending = true;
   lastUserPausedAt = 0;
   pauseVideoProgrammatically();
+  clearSubtitles();
 
   currentStreamFetchId++;
   const fetchId = currentStreamFetchId;
@@ -1132,7 +1140,7 @@ async function playVideo(epNum, isRemote = false, skipCloudFetch = false) {
     }
 
     // Attach subtitles track if provided by the server
-    videoPlayer.querySelectorAll("track").forEach((t) => t.remove());
+    clearSubtitles();
     if (data.sub_url) {
       let subProxyUrl = data.sub_url;
       if (!isFromCache) {
@@ -1297,6 +1305,7 @@ function stopPlayerMedia() {
   isInitialSeekPending = false;
   lastUserPausedAt = 0;
   pauseVideoProgrammatically();
+  clearSubtitles();
   videoPlayer.removeAttribute("src");
   if (currentHlsInstance) {
     currentHlsInstance.destroy();
@@ -1424,6 +1433,8 @@ if (socket) {
 
   socket.on("receive_load_episode", (data) => {
     if (!isRoomSyncActive()) return;
+    // Someone who has left the player should not have the next episode start behind the home screen.
+    if (watchView.classList.contains("hidden")) return;
     document.querySelectorAll(".ep-btn").forEach((b) => {
       b.classList.remove("active");
       if (b.textContent == data.epNum) b.classList.add("active");
